@@ -1,0 +1,865 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyapaarX - Business Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #172033;
+    }
+
+    header {
+      background: #172554;
+      color: white;
+      padding: 22px;
+    }
+
+    header h1 {
+      font-size: 27px;
+    }
+
+    header p {
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 3px 14px #0000000a;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    .card strong {
+      font-size: 27px;
+    }
+
+    .modules {
+      margin-top: 30px;
+    }
+
+    .modules h2 {
+      margin-bottom: 16px;
+    }
+
+    .module-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .module {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #64748b;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>VyapaarX</h1>
+    <p>Smart Business Management</p>
+  </header>
+
+  <main>
+    <section id="dashboardWelcome" class="welcome"></section>
+      <h2>Business Dashboard</h2>
+      <p>Manage your shop in one place.</p>
+    </section>
+
+    <section id="dashboardCards" class="cards"></section>
+      <div class="card">
+        <h3>Today's Sales</h3>
+        <strong>₹0</strong>
+      </div>
+
+      <div class="card">
+        <h3>Total Products</h3>
+        <strong>0</strong>
+      </div>
+
+      <div class="card">
+        <h3>Total Customers</h3>
+        <strong>0</strong>
+      </div>
+
+      <div class="card">
+        <h3>Pending Udhar</h3>
+        <strong>₹0</strong>
+      </div>
+    </section>
+
+    <section id="dashboardModules" class="modules"></section>
+      <h2>Manage Your Shop</h2>
+
+      <div class="module-list">
+        <div class="module" onclick="openPage('products')">Products & Stock</div>
+        <div class="module" onclick="openPage('sales')">Sales & Billing</div>
+        <div class="module" onclick="openPage('customers')">Customers</div>
+        <div class="module" onclick="openPage('udhar')">Udhar Khata</div>
+        <div class="module" onclick="openPage('expenses')">Expenses</div>
+        <div class="module" onclick="openPage('reports')">Reports</div>
+      </div>
+    </section>
+ <!-- PRODUCT MANAGEMENT -->
+<section id="productsPage" class="card" style="margin-top:25px; display:none;">
+    <h2>Products & Stock</h2>
+
+    <form id="productForm">
+        <input type="text" id="productName" placeholder="Product Name" required>
+        <input type="number" id="buyPrice" placeholder="Purchase Price" min="0" required>
+        <input type="number" id="sellPrice" placeholder="Selling Price" min="0" required>
+        <input type="number" id="stockQty" placeholder="Stock Quantity" min="0" required>
+        <button type="submit">Add Product</button>
+    </form>
+
+    <h3>Product List</h3>
+    <div id="productList"></div>
+</section>
+</main>
+  <!-- SALES & BILLING -->
+<section id="salesPage" class="card" style="margin-top:25px; display:none;">
+    <h2>Sales & Billing</h2>
+
+    <form id="salesForm">
+        <input type="text" id="customerName"
+            placeholder="Customer Name (Optional)">
+
+        <div id="cartItems"></div>
+
+        <button type="button" onclick="addCartItem()">
+            + Add Another Product
+        </button>
+
+        <h3>Grand Total: ₹<span id="grandTotal">0</span></h3>
+
+        <button type="submit">Save Bill</button>
+    </form>
+
+    <h3>Bill History</h3>
+    <div id="billHistory">No bills yet.</div>
+</section>
+<!-- CUSTOMERS PAGE -->
+<section id="customersPage" class="card" style="margin-top:25px; display:none;">
+    <h2>Customers</h2>
+
+    <form id="customerForm">
+        <input type="text" id="customerNameInput" placeholder="Customer Name" required>
+        <input type="tel" id="customerPhone" placeholder="Phone Number">
+        <button type="submit">Add Customer</button>
+    </form>
+
+    <h3>Customer List</h3>
+    <div id="customerList">No customers added yet.</div>
+</section>
+<!-- UDHAR KHATA PAGE -->
+<section id="udharPage" class="card" style="margin-top:25px; display:none;">
+    <h2>Udhar Khata</h2>
+
+    <form id="udharForm">
+        <input type="text" id="udharCustomer" placeholder="Customer Name" required>
+        <input type="number" id="udharAmount" placeholder="Udhar Amount" min="1" required>
+        <input type="text" id="udharNote" placeholder="Description">
+        <button type="submit">Add Udhar</button>
+    </form>
+
+    <h3>Pending Udhar List</h3>
+    <div id="udharList">No pending udhar.</div>
+</section>
+<!-- EXPENSES PAGE -->
+<section id="expensesPage" class="card" style="margin-top:25px; display:none;">
+
+    <h2>Expenses</h2>
+
+    <form id="expenseForm">
+        <input type="text" id="expenseName" placeholder="Expense Name" required>
+
+        <input type="number" id="expenseAmount" placeholder="Amount (₹)" min="1" required>
+
+        <select id="expenseCategory" required>
+            <option value="">Select Category</option>
+            <option>Rent</option>
+            <option>Electricity</option>
+            <option>Salary</option>
+            <option>Transport</option>
+            <option>Other</option>
+        </select>
+
+        <input type="date" id="expenseDate" required>
+
+        <button type="submit">Add Expense</button>
+    </form>
+
+    <h3>Expense History</h3>
+    <div id="expenseList">No expenses added yet.</div>
+
+</section>
+<!-- REPORTS PAGE -->
+<section id="reportsPage" class="card" style="margin-top:25px; display:none;">
+
+    <h2>Business Reports</h2>
+
+    <div class="report-card">
+        <h3>Total Sales</h3>
+        <strong id="reportSales">₹0</strong>
+    </div>
+
+    <div class="report-card">
+        <h3>Total Expenses</h3>
+        <strong id="reportExpenses">₹0</strong>
+    </div>
+
+    <div class="report-card">
+        <h3>Net Profit</h3>
+        <strong id="reportProfit">₹0</strong>
+    </div>
+
+    <div class="report-card">
+        <h3>Total Bills</h3>
+        <strong id="reportBills">0</strong>
+    </div>
+
+</section>
+<script>
+
+function getProducts() {
+    return JSON.parse(localStorage.getItem("vyapaarxProducts")) || [];
+}
+
+function getSales() {
+    return JSON.parse(localStorage.getItem("vyapaarxSales")) || [];
+}
+
+function addCartItem() {
+    const products = getProducts();
+    const cart = document.getElementById("cartItems");
+
+    const row = document.createElement("div");
+    row.style.cssText = "padding:12px 0;border-bottom:1px solid #ddd;";
+
+    const select = document.createElement("select");
+    select.className = "cartProduct";
+    select.required = true;
+    select.innerHTML = '<option value="">Select Product</option>';
+
+    products.forEach(product => {
+        const option = document.createElement("option");
+        option.value = product.name;
+        option.textContent = product.name + " - ₹" + product.sell;
+        select.appendChild(option);
+    });
+
+    const qty = document.createElement("input");
+    qty.type = "number";
+    qty.className = "cartQuantity";
+    qty.placeholder = "Quantity";
+    qty.min = "1";
+    qty.value = "1";
+    qty.required = true;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.onclick = () => {
+        row.remove();
+        updateGrandTotal();
+    };
+
+    select.onchange = updateGrandTotal;
+    qty.oninput = updateGrandTotal;
+
+    row.appendChild(select);
+    row.appendChild(qty);
+    row.appendChild(remove);
+    cart.appendChild(row);
+
+    updateGrandTotal();
+}
+
+function updateGrandTotal() {
+    let total = 0;
+    const products = getProducts();
+
+    document.querySelectorAll("#cartItems > div").forEach(row => {
+        const name = row.querySelector(".cartProduct").value;
+        const quantity = Number(row.querySelector(".cartQuantity").value);
+        const product = products.find(p => p.name === name);
+
+        if (product && quantity > 0) {
+            total += Number(product.sell) * quantity;
+        }
+    });
+
+    document.getElementById("grandTotal").textContent = total;
+}
+
+function getSaleItems(sale) {
+    if (Array.isArray(sale.items)) return sale.items;
+
+    if (sale.product) {
+        return [{
+            product: sale.product,
+            quantity: Number(sale.quantity),
+            price: Number(sale.total) / Number(sale.quantity)
+        }];
+    }
+
+    return [];
+}
+
+document.getElementById("salesForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const products = getProducts();
+    const rows = document.querySelectorAll("#cartItems > div");
+    const customer = document.getElementById("customerName").value.trim() || "Walk-in Customer";
+
+    if (rows.length === 0) {
+        alert("Please add a product.");
+        return;
+    }
+
+    const items = [];
+    const quantities = {};
+
+    for (const row of rows) {
+        const name = row.querySelector(".cartProduct").value;
+        const quantity = Number(row.querySelector(".cartQuantity").value);
+        const product = products.find(p => p.name === name);
+
+        if (!product || !Number.isInteger(quantity) || quantity <= 0) {
+            alert("Please select products and enter valid quantities.");
+            return;
+        }
+
+        quantities[name] = (quantities[name] || 0) + quantity;
+
+        items.push({
+            product: name,
+            quantity: quantity,
+            price: Number(product.sell)
+        });
+    }
+
+    for (const name in quantities) {
+        const product = products.find(p => p.name === name);
+
+        if (quantities[name] > Number(product.stock)) {
+            alert("Insufficient stock for " + name);
+            return;
+        }
+    }
+
+    let total = 0;
+
+    items.forEach(item => {
+        const product = products.find(p => p.name === item.product);
+        product.stock = Number(product.stock) - item.quantity;
+        total += item.price * item.quantity;
+    });
+
+    const sales = getSales();
+
+    sales.push({
+        customer: customer,
+        items: items,
+        total: total,
+        date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("vyapaarxProducts", JSON.stringify(products));
+    localStorage.setItem("vyapaarxSales", JSON.stringify(sales));
+
+    alert("Bill saved successfully!");
+
+    document.getElementById("salesForm").reset();
+    document.getElementById("cartItems").innerHTML = "";
+    addCartItem();
+    updateGrandTotal();
+    showBillHistory();
+    if (typeof showProducts === "function") showProducts();
+});
+
+function showBillHistory() {
+    const sales = getSales();
+    const history = document.getElementById("billHistory");
+
+    if (sales.length === 0) {
+        history.textContent = "No bills yet.";
+        return;
+    }
+
+    history.innerHTML = sales.slice().reverse().map((sale, i) => {
+        const index = sales.length - 1 - i;
+        const items = getSaleItems(sale);
+
+        const itemText = items.map(item =>
+            item.product + " × " + item.quantity
+        ).join("<br>");
+
+        return `
+            <div style="border-bottom:1px solid #ddd;padding:12px 0;">
+                <strong>${sale.customer}</strong><br>
+                ${itemText}<br>
+                Total: ₹${sale.total}<br>
+                <small>${sale.date}</small><br><br>
+                <button onclick="editSale(${index})">Edit</button>
+                <button onclick="deleteSale(${index})">Delete</button>
+            </div>
+        `;
+    }).join("");
+}
+
+function editSale(index) {
+    const sales = getSales();
+    const products = getProducts();
+    const sale = sales[index];
+
+    if (!sale) return;
+
+    const items = getSaleItems(sale);
+    const customer = prompt("Customer Name:", sale.customer);
+
+    if (customer === null) return;
+
+    const newItems = [];
+
+    for (const item of items) {
+        const newQty = prompt(
+            "New quantity for " + item.product + ":",
+            item.quantity
+        );
+
+        if (newQty === null) return;
+
+        const quantity = Number(newQty);
+
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            alert("Invalid quantity.");
+            return;
+        }
+
+        newItems.push({
+            product: item.product,
+            quantity: quantity
+        });
+    }
+
+    const oldQuantities = {};
+    const newQuantities = {};
+
+    items.forEach(item => {
+        oldQuantities[item.product] =
+            (oldQuantities[item.product] || 0) + Number(item.quantity);
+    });
+
+    newItems.forEach(item => {
+        newQuantities[item.product] =
+            (newQuantities[item.product] || 0) + item.quantity;
+    });
+
+    for (const name in newQuantities) {
+        const product = products.find(p => p.name === name);
+
+        if (!product) {
+            alert("Product not found: " + name);
+            return;
+        }
+
+        const available = Number(product.stock) + (oldQuantities[name] || 0);
+
+        if (newQuantities[name] > available) {
+            alert("Insufficient stock for " + name);
+            return;
+        }
+    }
+
+    for (const name in oldQuantities) {
+        const product = products.find(p => p.name === name);
+        if (product) product.stock = Number(product.stock) + oldQuantities[name];
+    }
+
+    let total = 0;
+
+    sale.items = newItems.map(item => {
+        const product = products.find(p => p.name === item.product);
+        product.stock = Number(product.stock) - item.quantity;
+
+        total += Number(product.sell) * item.quantity;
+
+        return {
+            product: item.product,
+            quantity: item.quantity,
+            price: Number(product.sell)
+        };
+    });
+
+    sale.customer = customer.trim() || "Walk-in Customer";
+    sale.total = total;
+
+    localStorage.setItem("vyapaarxProducts", JSON.stringify(products));
+    localStorage.setItem("vyapaarxSales", JSON.stringify(sales));
+
+    showBillHistory();
+    if (typeof showProducts === "function") showProducts();
+
+    alert("Bill updated successfully!");
+}
+
+function deleteSale(index) {
+    if (!confirm("Delete this bill? All its product quantities will return to stock.")) return;
+
+    const sales = getSales();
+    const products = getProducts();
+    const sale = sales[index];
+
+    if (!sale) return;
+
+    getSaleItems(sale).forEach(item => {
+        const product = products.find(p => p.name === item.product);
+
+        if (product) {
+            product.stock = Number(product.stock) + Number(item.quantity);
+        }
+    });
+
+    sales.splice(index, 1);
+
+    localStorage.setItem("vyapaarxProducts", JSON.stringify(products));
+    localStorage.setItem("vyapaarxSales", JSON.stringify(sales));
+
+    showBillHistory();
+    if (typeof showProducts === "function") showProducts();
+
+    alert("Bill deleted and stock returned!");
+}
+
+addCartItem();
+showBillHistory();
+
+function saveProducts() {
+    const products = JSON.parse(localStorage.getItem("vyapaarxProducts")) || [];
+    localStorage.setItem("vyapaarxProducts", JSON.stringify(products));
+    showProducts();
+}
+
+function showProducts() {
+    const products = JSON.parse(localStorage.getItem("vyapaarxProducts")) || [];
+    const list = document.getElementById("productList");
+
+    if (!list) return;
+
+    if (products.length === 0) {
+        list.innerHTML = "No products added yet.";
+        return;
+    }
+
+    list.innerHTML = products.map((p, index) => `
+        <div style="padding:12px;border-bottom:1px solid #ddd;">
+            <strong>${p.name}</strong><br>
+            Purchase: ₹${p.buy}<br>
+            Selling: ₹${p.sell}<br>
+            Stock: ${p.stock}<br>
+            <button onclick="deleteProduct(${index})">Delete</button>
+        </div>
+    `).join("");
+}
+
+document.getElementById("productForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const products = JSON.parse(localStorage.getItem("vyapaarxProducts")) || [];
+
+    const name = document.getElementById("productName").value.trim();
+    const buy = Number(document.getElementById("buyPrice").value);
+    const sell = Number(document.getElementById("sellPrice").value);
+    const stock = Number(document.getElementById("stockQty").value);
+
+    if (!name || buy < 0 || sell < 0 || stock < 0) {
+        alert("Please enter valid product details.");
+        return;
+    }
+
+    products.push({ name, buy, sell, stock });
+
+    localStorage.setItem("vyapaarxProducts", JSON.stringify(products));
+
+    this.reset();
+    showProducts();
+    alert("Product added successfully!");
+});
+
+function deleteProduct(index) {
+    const products = JSON.parse(localStorage.getItem("vyapaarxProducts")) || [];
+
+    if (!confirm("Delete this product?")) return;
+
+    products.splice(index, 1);
+    localStorage.setItem("vyapaarxProducts", JSON.stringify(products));
+    showProducts();
+}
+
+showProducts();
+function openPage(page) {
+    history.pushState({ page: page }, "", "#" + page);
+    showPage(page);
+}
+
+function showPage(page) {
+    document.getElementById("dashboardWelcome").style.display =
+        page === "dashboard" ? "block" : "none";
+document.getElementById("expensesPage").style.display =
+    page === "expenses" ? "block" : "none";
+    document.getElementById("reportsPage").style.display =
+    page === "reports" ? "block" : "none";
+    if (page === "reports") {
+    showReports();
+}
+    document.getElementById("dashboardCards").style.display =
+        page === "dashboard" ? "grid" : "none";
+
+    document.getElementById("dashboardModules").style.display =
+        page === "dashboard" ? "block" : "none";
+
+    document.getElementById("productsPage").style.display =
+        page === "products" ? "block" : "none";
+
+    document.getElementById("salesPage").style.display =
+    page === "sales" ? "block" : "none";
+
+document.getElementById("customersPage").style.display =
+    page === "customers" ? "block" : "none";
+
+document.getElementById("udharPage").style.display =
+    page === "udhar" ? "block" : "none";
+}
+
+window.onpopstate = function(event) {
+    showPage(event.state?.page || "dashboard");
+};
+window.onpopstate = function(event) {
+    showPage(event.state?.page || "dashboard");
+};
+document.getElementById("udharForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const customer = document.getElementById("udharCustomer").value.trim();
+    const amount = Number(document.getElementById("udharAmount").value);
+    const note = document.getElementById("udharNote").value.trim();
+
+    const udharList = JSON.parse(localStorage.getItem("vyapaarxUdhar")) || [];
+
+    udharList.push({
+        customer: customer,
+        amount: amount,
+        note: note
+    });
+
+    localStorage.setItem("vyapaarxUdhar", JSON.stringify(udharList));
+
+    this.reset();
+    showUdhar();
+    alert("Udhar added successfully!");
+});
+
+function showUdhar() {
+    const udharList = JSON.parse(localStorage.getItem("vyapaarxUdhar")) || [];
+    const list = document.getElementById("udharList");
+
+    if (!list) return;
+
+    if (udharList.length === 0) {
+        list.innerHTML = "No pending udhar.";
+        return;
+    }
+
+    list.innerHTML = udharList.map((item, index) => `
+        <div style="padding:12px;border-bottom:1px solid #ddd;">
+            <strong>${item.customer}</strong><br>
+            Amount: ₹${item.amount}<br>
+            Description: ${item.note || "-"}<br>
+            <button onclick="deleteUdhar(${index})">Delete</button>
+        </div>
+    `).join("");
+}
+
+function deleteUdhar(index) {
+    if (!confirm("Delete this udhar entry?")) return;
+
+    const udharList = JSON.parse(localStorage.getItem("vyapaarxUdhar")) || [];
+    udharList.splice(index, 1);
+
+    localStorage.setItem("vyapaarxUdhar", JSON.stringify(udharList));
+    showUdhar();
+}
+
+showUdhar();
+document.getElementById("customerForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("customerNameInput").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+
+    const customers = JSON.parse(localStorage.getItem("vyapaarxCustomers")) || [];
+
+    customers.push({ name, phone });
+
+    localStorage.setItem("vyapaarxCustomers", JSON.stringify(customers));
+
+    this.reset();
+    showCustomers();
+    alert("Customer added successfully!");
+});
+
+function showCustomers() {
+    const customers = JSON.parse(localStorage.getItem("vyapaarxCustomers")) || [];
+    const list = document.getElementById("customerList");
+
+    if (!list) return;
+
+    if (customers.length === 0) {
+        list.innerHTML = "No customers added yet.";
+        return;
+    }
+
+    list.innerHTML = customers.map((customer, index) => `
+        <div style="padding:12px;border-bottom:1px solid #ddd;">
+            <strong>${customer.name}</strong><br>
+            Phone: ${customer.phone || "-"}<br>
+            <button onclick="deleteCustomer(${index})">Delete</button>
+        </div>
+    `).join("");
+}
+
+function deleteCustomer(index) {
+    if (!confirm("Delete this customer?")) return;
+
+    const customers = JSON.parse(localStorage.getItem("vyapaarxCustomers")) || [];
+    customers.splice(index, 1);
+
+    localStorage.setItem("vyapaarxCustomers", JSON.stringify(customers));
+    showCustomers();
+}
+
+showCustomers();
+document.getElementById("expenseForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("expenseName").value.trim();
+    const amount = Number(document.getElementById("expenseAmount").value);
+    const category = document.getElementById("expenseCategory").value;
+    const date = document.getElementById("expenseDate").value;
+
+    const expenses = JSON.parse(localStorage.getItem("vyapaarxExpenses")) || [];
+
+    expenses.push({ name, amount, category, date });
+
+    localStorage.setItem("vyapaarxExpenses", JSON.stringify(expenses));
+
+    this.reset();
+    showExpenses();
+    alert("Expense added successfully!");
+});
+
+function showExpenses() {
+    const expenses = JSON.parse(localStorage.getItem("vyapaarxExpenses")) || [];
+    const list = document.getElementById("expenseList");
+
+    if (!list) return;
+
+    if (expenses.length === 0) {
+        list.innerHTML = "No expenses added yet.";
+        return;
+    }
+
+    list.innerHTML = expenses.map((item, index) => `
+        <div style="padding:12px;border-bottom:1px solid #ddd;">
+            <strong>${item.name}</strong><br>
+            Amount: ₹${item.amount}<br>
+            Category: ${item.category}<br>
+            Date: ${item.date}
+            <br>
+            <button onclick="deleteExpense(${index})">Delete</button>
+        </div>
+    `).join("");
+}
+
+function deleteExpense(index) {
+    if (!confirm("Delete this expense?")) return;
+
+    const expenses = JSON.parse(localStorage.getItem("vyapaarxExpenses")) || [];
+    expenses.splice(index, 1);
+
+    localStorage.setItem("vyapaarxExpenses", JSON.stringify(expenses));
+    showExpenses();
+}
+
+showExpenses();
+function showReports() {
+
+    const sales = JSON.parse(localStorage.getItem("vyapaarxSales")) || [];
+    const expenses = JSON.parse(localStorage.getItem("vyapaarxExpenses")) || [];
+
+    const totalSales = sales.reduce((sum, bill) => {
+        return sum + Number(bill.total || 0);
+    }, 0);
+
+    const totalExpenses = expenses.reduce((sum, item) => {
+        return sum + Number(item.amount || 0);
+    }, 0);
+
+    const profit = totalSales - totalExpenses;
+
+    document.getElementById("reportSales").textContent = "₹" + totalSales;
+    document.getElementById("reportExpenses").textContent = "₹" + totalExpenses;
+    document.getElementById("reportProfit").textContent = "₹" + profit;
+    document.getElementById("reportBills").textContent = sales.length;
+}
+</script>
+
+
+  <footer>
+    © 2026 VyapaarX. All rights reserved.
+  </footer>
+</body>
+</html>
